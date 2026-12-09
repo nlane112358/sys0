@@ -8,12 +8,21 @@ ADDER_SRC = \
 	$(LOGIC)/full_adder.sv \
 	$(LOGIC)/adder.sv
 
+CPU_SRC = \
+	$(ADDER_SRC) \
+	$(LOGIC)/mux.sv \
+	$(CPU)/alu.sv \
+	$(CPU)/register_file.sv \
+	$(CPU)/decoder.sv \
+	$(CPU)/program_counter.sv \
+	$(CPU)/cpu.sv
+
 .PHONY: all test test-half-adder test-alu \
-        test-counter clean
+        test-counter test-cpu clean
 
 all: test
 
-test: test-half-adder test-alu test-counter
+test: test-half-adder test-alu test-counter test-cpu
 
 test-half-adder:
 	mkdir -p build/half_adder
@@ -44,6 +53,15 @@ test-counter:
 		$(LOGIC)/counter.sv \
 		$(CURDIR)/tests/counter_test.cpp
 	./build/counter/Vcounter
+
+test-cpu:
+	mkdir -p build/cpu
+	$(VERILATOR) --cc --exe --build \
+		--Mdir build/cpu \
+		--top-module cpu \
+		$(CPU_SRC) \
+		$(CURDIR)/tests/cpu_test.cpp
+	./build/cpu/Vcpu
 
 clean:
 	rm -rf build obj_dir

@@ -1,11 +1,50 @@
-.PHONY: test clean
+VERILATOR = verilator
 
-test:
-	verilator -cc --exe --build \
+LOGIC = hardware/logic
+CPU = hardware/cpu
+
+ADDER_SRC = \
+	$(LOGIC)/half_adder.sv \
+	$(LOGIC)/full_adder.sv \
+	$(LOGIC)/adder.sv
+
+.PHONY: all test test-half-adder test-alu \
+        test-counter clean
+
+all: test
+
+test: test-half-adder test-alu test-counter
+
+test-half-adder:
+	mkdir -p build/half_adder
+	$(VERILATOR) --cc --exe --build \
+		--Mdir build/half_adder \
 		--top-module half_adder \
-		hardware/logic/half_adder.sv \
-		tests/half_adder_test.cpp
-	./obj_dir/Vhalf_adder
+		$(LOGIC)/half_adder.sv \
+		$(CURDIR)/tests/half_adder_test.cpp
+	./build/half_adder/Vhalf_adder
+
+test-alu:
+	mkdir -p build/alu
+	$(VERILATOR) --cc --exe --build \
+		--Mdir build/alu \
+		--top-module alu \
+		$(ADDER_SRC) \
+		$(CPU)/alu.sv \
+		$(CURDIR)/tests/alu_test.cpp
+	./build/alu/Valu
+
+test-counter:
+	mkdir -p build/counter
+	$(VERILATOR) --cc --exe --build \
+		--Mdir build/counter \
+		--top-module counter \
+		$(ADDER_SRC) \
+		$(LOGIC)/register.sv \
+		$(LOGIC)/counter.sv \
+		$(CURDIR)/tests/counter_test.cpp
+	./build/counter/Vcounter
 
 clean:
-	rm -rf obj_dir
+	rm -rf build obj_dir
+

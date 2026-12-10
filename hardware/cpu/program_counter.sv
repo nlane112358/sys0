@@ -5,19 +5,9 @@ module program_counter #(
     input logic reset,
     input logic enable,
 
+    input logic [31:0] next_pc,
     output logic [31:0] pc
 );
-
-    logic [31:0] next_pc;
-    logic unused_carry;
-
-    adder #(.WIDTH(32)) incrementer (
-        .a(pc),
-        .b(32'd4),
-        .cin(1'b0),
-        .sum(next_pc),
-        .cout(unused_carry)
-    );
 
     always_ff @(posedge clk) begin
         if (reset)
@@ -27,4 +17,5 @@ module program_counter #(
     end
 
 endmodule
+
 
